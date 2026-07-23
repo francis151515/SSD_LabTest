@@ -15,6 +15,13 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Generate Temporary SSL Certificates for CI
+        run: |
+          openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+            -keyout server.key \
+            -out server.crt \
+            -subj "/CN=localhost"
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -38,8 +45,10 @@ jobs:
         run: |
           for i in {1..30}; do
             if curl -k https://localhost > /dev/null 2>&1; then
+              echo "Web app is up!"
               break
             fi
+            echo "Waiting for app..."
             sleep 5
           done
 
