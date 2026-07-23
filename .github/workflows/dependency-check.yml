@@ -1,0 +1,63 @@
+name: Web Application CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  webapp-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Build Docker Images
+        run: docker compose build
+
+      - name: Start Containers
+        run: docker compose up -d
+
+      - name: Wait for Web Application
+        run: |
+          for i in {1..30}; do
+            if curl -k https://localhost > /dev/null 2>&1; then
+              break
+            fi
+            sleep 5
+          done
+
+      - name: Integration Test
+        run: |
+          curl -k https://localhost
+          curl -k \
+            -X POST \
+            -d "searchTerm=hello" \
+            https://localhost
+
+      - name: UI Test
+        run: |
+          curl -k https://localhost | grep "Search Application"
+
+      - name: Run OWASP Dependency Check
+        uses: dependency-check/Dependency-Check_Action@main
+        with:
+          project: "MyWebApp"
+          path: "."
+          format: "HTML"
+          out: "dependency-check-report"
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+
+      - name: Upload Dependency Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dependency-Check-Report
+          path: dependency-check-report
+
+      - name: Stop Containers
+        if: always()
+        run: docker compose down
