@@ -15,6 +15,19 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Node Dependencies & ESLint
+        run: |
+          npm init -y
+          npm install eslint @eslint/js globals eslint-plugin-react
+
+      - name: Run ESLint Security Scan
+        run: npx eslint .
+
       - name: Build Docker Images
         run: docker compose build
 
