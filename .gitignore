@@ -1,0 +1,6 @@
+mysql_data/
+repos/
+keys/
+*.crt
+*.key
+.DS_Store

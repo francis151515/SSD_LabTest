@@ -1,0 +1,6 @@
+mysql_data/
+repos/
+keys/
+.git/
+*.crt
+*.key
